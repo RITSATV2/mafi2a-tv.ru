@@ -183,12 +183,13 @@
         // ---------- Данные каналов (20 каналов) с epgId ----------
         const channels = [
             // 0–9 без EPG
-            {
-                file: "https://ritsatv.ru/vlive2/mafi2atv/",
-                title: "TV12 GUDAUTA",
-                poster: "https://mafi2a-tv.ru/posters/900776.webp",
-                epgId: null
-            },
+           {
+    type: "iframe",
+    file: "https://vk.ru/video_ext.php?oid=-137060944&id=456240146&hash=f39013920690b870",
+    title: "TV12 GUDAUTA",
+    poster: "https://mafi2a-tv.ru/posters/900776.webp",
+    epgId: null
+},
             {
                 file: "https://amg01131-tracetv-tracelatina-glewed-vtnk7.amagi.tv/playlist1080P.m3u8",
                 title: "TRACE LATINA",
@@ -339,18 +340,51 @@
         let player;
 
         // ---------- Инициализация плеера ----------
-        function initPlayer(index) {
-            if (player) {
-                player.api("stop");
-                document.getElementById("player").innerHTML = "";
-            }
-            player = new Playerjs({
-                id: "player",
-                file: channels[index].file,
-                poster: channels[index].poster,
-                title: channels[index].title
-            });
-        }
+
+function initPlayer(index) {
+
+    const container = document.getElementById("player");
+
+    // Останавливаем предыдущий PlayerJS
+    if (player && typeof player.api === "function") {
+        player.api("stop");
+    }
+
+    // Очищаем контейнер
+    container.innerHTML = "";
+    player = null;
+
+    // Если канал использует внешний iframe (VK)
+    if (channels[index].type === "iframe") {
+
+        const iframe = document.createElement("iframe");
+
+        iframe.src = channels[index].file;
+        iframe.title = channels[index].title;
+
+        iframe.style.width = "100%";
+        iframe.style.height = "100%";
+        iframe.style.border = "0";
+        iframe.style.display = "block";
+
+        iframe.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+        iframe.allowFullscreen = true;
+        iframe.setAttribute("frameborder", "0");
+        iframe.setAttribute("loading", "eager");
+
+        container.appendChild(iframe);
+
+        return;
+    }
+
+    // Все остальные каналы запускаются через PlayerJS
+    player = new Playerjs({
+        id: "player",
+        file: channels[index].file,
+        poster: channels[index].poster,
+        title: channels[index].title
+    });
+}
 
         // ---------- Обновление EPG ----------
         function updateEPG(index) {
